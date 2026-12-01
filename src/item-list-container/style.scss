@@ -193,6 +193,12 @@
 		justify-content: var(--pods-justify-content, center);
 		width: 100%;
 
+		.pods-list-item-has-background {
+			background-position: center;
+			background-size: cover;
+			background-repeat: no-repeat;
+		}
+
 		&.is-direction-column {
 			flex-direction: column;
 

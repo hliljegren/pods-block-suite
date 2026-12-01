@@ -28,6 +28,7 @@ $flex_direction  = $layout['flex_direction'];
 $justify_content = $layout['justify_content'];
 $columns         = $layout['columns'];
 $link_to_post    = $layout['link_to_post'];
+$background_image_field = isset( $attributes['backgroundImageField'] ) ? sanitize_key( $attributes['backgroundImageField'] ) : '';
 
 if ( empty( $selected_pod ) ) {
 	return;
@@ -38,6 +39,10 @@ $pod = pods( $selected_pod );
 if ( ! $pod || ! $pod->valid() ) {
 	return;
 }
+
+$background_field_is_media = '' !== $background_image_field
+	&& 'post_thumbnail' !== $background_image_field
+	&& in_array( pods_block_suite_get_field_type( $pod, $background_image_field ), array( 'file', 'media', 'avatar' ), true );
 
 // 1. PROCESS INCOMING VISITOR FILTER VALUES & BUILD WHERE CLAUSES
 $where_clauses   = array();
@@ -483,20 +488,56 @@ if ( $pod->total() > 0 ) {
 
 		if ( ! empty( $single_item_html ) ) {
 			$permalink = $link_to_post ? get_permalink( $item_id ) : '';
+			$background_style = '';
+			$background_class = '';
+			$image_values = array();
+			if ( 'post_thumbnail' === $background_image_field && post_type_exists( $selected_pod ) ) {
+				$image_values = array( get_post_thumbnail_id( $item_id ) );
+			} elseif ( $background_field_is_media ) {
+				$raw_images = $pod->field( $background_image_field );
+				$image_values = is_array( $raw_images ) && ! isset( $raw_images['ID'] )
+					? $raw_images
+					: array( $raw_images );
+			}
+			foreach ( $image_values as $image ) {
+				if ( is_array( $image ) ) {
+					$image = $image['ID'] ?? 0;
+				}
+				if ( is_string( $image ) && ! is_numeric( $image ) ) {
+					$image = attachment_url_to_postid( $image );
+				}
+				$image_id = is_numeric( $image ) ? absint( $image ) : 0;
+				if ( ! $image_id || ! wp_attachment_is_image( $image_id ) ) {
+					continue;
+				}
+				$image_url = wp_get_attachment_image_url( $image_id, 'full' );
+				if ( $image_url ) {
+					$image_url = str_replace( array( '"', "'", '(', ')', '\\' ), array( '%22', '%27', '%28', '%29', '%5C' ), esc_url_raw( $image_url ) );
+					if ( '' !== $image_url ) {
+						$background_class = ' pods-list-item-has-background';
+						$background_style = ' style="' . esc_attr( 'background-image: url("' . $image_url . '");' ) . '"';
+						break;
+					}
+				}
+			}
 			if ( $link_to_post && $permalink ) {
 				$card_title  = get_the_title( $item_id );
 				$items_html .= sprintf(
-					'<div class="pods-list-item pods-list-item-link" data-item-id="%1$d">%2$s<a href="%3$s" class="pods-card-overlay-link" aria-label="%4$s"></a></div>',
+					'<div class="pods-list-item pods-list-item-link%6$s" data-item-id="%1$d"%5$s>%2$s<a href="%3$s" class="pods-card-overlay-link" aria-label="%4$s"></a></div>',
 					$item_id,
 					$single_item_html,
 					esc_url( $permalink ),
-					esc_attr( $card_title )
+					esc_attr( $card_title ),
+					$background_style,
+					$background_class
 				);
 			} else {
 				$items_html .= sprintf(
-					'<div class="pods-list-item" data-item-id="%1$d">%2$s</div>',
+					'<div class="pods-list-item%4$s" data-item-id="%1$d"%3$s>%2$s</div>',
 					$item_id,
-					$single_item_html
+					$single_item_html,
+					$background_style,
+					$background_class
 				);
 			}
 		}

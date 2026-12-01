@@ -16,6 +16,7 @@ Loops through single or one-to-many PODS relationship fields (`pick`) and render
 ### 3. PODS Item List Container (`pods-block-suite/item-list-container`)
 Queries and lists items from any selected POD with configurable sorting, pagination, responsive Flexbox grids, and **interactive frontend visitor filters**.
 * **Flexbox Grid & Alignment:** Supports column/row layouts (`1–6` columns), `justify-content` alignment controls, and clickable card wrappers.
+* **Card Background Images:** Choose the featured image or a PODS media field under **Layout & Card Settings**. The first image is displayed centered and covering each card; cards without an image remain unchanged.
 * **Custom Sorting:** Order items by supported WordPress standard fields, PODS custom fields (automatically cast numerically for `number` and `currency` fields), or `Random` order.
 * **Selection & Relationship fields (`pick`, `taxonomy`, `boolean`):** Automatically rendered as `<select>` dropdowns populated with available options.
 * **Color fields (`color`):** Filter by named HSL color families, using a dropdown or the optional **Use Color Swatches** setting for each enabled color field. Colors below 15% lightness are black, colors at 90% lightness or higher are white, and colors in between with saturation below 10% are gray. Other colors match hue-based families; some light pinks also match red.
@@ -91,6 +92,9 @@ npm run plugin-zip # Create a clean WordPress plugin zip
 ```
 
 ## Changelog
+
+### 1.3.2
+* Added featured image and PODS media field backgrounds for item list cards.
 
 ### 1.3.1
 * Added optional color swatches for item list color filters.

@@ -32,6 +32,7 @@ export default function Edit( { attributes, setAttributes } ) {
 		justifyContent,
 		columns,
 		linkToPost,
+		backgroundImageField,
 	} = attributes;
 
 	const { isLoadingSchema, podOptions, activePodData } = usePodsSchema( {
@@ -40,6 +41,13 @@ export default function Edit( { attributes, setAttributes } ) {
 
 	const availableFields = activePodData
 		? activePodData.fields.filter( ( field ) => field.filterable !== false )
+		: [];
+
+	const imageFields = activePodData
+		? [ ...activePodData.standardFields, ...activePodData.fields ].filter( ( field ) =>
+				[ 'file', 'media', 'avatar' ].includes( field.type ) &&
+				( field.group !== 'wp' || field.name !== 'post_thumbnail' || activePodData.isPostType )
+		  )
 		: [];
 
 	const toggleFilterField = ( fieldSlug, isChecked ) => {
@@ -99,6 +107,7 @@ export default function Edit( { attributes, setAttributes } ) {
 									filterFields: [],
 									colorSwatchFields: [],
 									orderBy: 'post_date',
+									backgroundImageField: '',
 								} );
 							} }
 						/>
@@ -207,6 +216,24 @@ export default function Edit( { attributes, setAttributes } ) {
 						linkToPost={ linkToPost }
 						onChange={ setAttributes }
 					/>
+					{ selectedPod && (
+						<SelectControl
+							label={ __( 'Card background image', 'pods-block-suite' ) }
+							help={ __(
+								'Uses the first image in the selected field as each card’s background. Cards without an image remain unchanged.',
+								'pods-block-suite'
+							) }
+							value={ backgroundImageField }
+							options={ [
+								{ label: __( 'None', 'pods-block-suite' ), value: '' },
+								...imageFields.map( ( field ) => ( {
+									label: field.label,
+									value: field.name,
+								} ) ),
+							] }
+							onChange={ ( val ) => setAttributes( { backgroundImageField: val } ) }
+						/>
+					) }
 				</PanelBody>
 			</InspectorControls>
 
