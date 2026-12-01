@@ -11,13 +11,18 @@ if ( ! function_exists( 'pods' ) ) {
 	return;
 }
 
-$raw_rel_field      = ! empty( $attributes['relationshipField'] ) ? $attributes['relationshipField'] : ( $attributes['relationField'] ?? '' );
-$relationship_field = sanitize_key( $raw_rel_field );
-$raw_limit          = isset( $attributes['limit'] ) && $attributes['limit'] > 0 ? $attributes['limit'] : ( $attributes['maxItems'] ?? 0 );
-$limit              = absint( $raw_limit );
-$order_by           = isset( $attributes['orderBy'] ) ? sanitize_text_field( $attributes['orderBy'] ) : 'post_date';
-$raw_order_dir      = isset( $attributes['orderDir'] ) ? strtoupper( $attributes['orderDir'] ) : 'DESC';
-$order_dir          = in_array( $raw_order_dir, array( 'ASC', 'DESC', 'RAND' ), true ) ? $raw_order_dir : 'DESC';
+$field_path = pods_block_suite_normalize_field_path( $attributes, 'relationshipField' );
+if ( empty( $field_path ) && ! empty( $attributes['relationField'] ) ) {
+	$field_path = pods_block_suite_normalize_field_path( $attributes, 'relationField' );
+}
+$field_path = array_values( array_filter( array_map( 'sanitize_key', $field_path ) ) );
+
+$exclude_current = ! empty( $attributes['excludeCurrent'] );
+$raw_limit       = isset( $attributes['limit'] ) && $attributes['limit'] > 0 ? $attributes['limit'] : ( $attributes['maxItems'] ?? 0 );
+$limit           = absint( $raw_limit );
+$order_by        = isset( $attributes['orderBy'] ) ? sanitize_text_field( $attributes['orderBy'] ) : 'post_date';
+$raw_order_dir   = isset( $attributes['orderDir'] ) ? strtoupper( $attributes['orderDir'] ) : 'DESC';
+$order_dir       = in_array( $raw_order_dir, array( 'ASC', 'DESC', 'RAND' ), true ) ? $raw_order_dir : 'DESC';
 
 $layout          = pods_block_suite_sanitize_layout_attributes( $attributes, 'column' );
 $flex_direction  = $layout['flex_direction'];
@@ -25,7 +30,7 @@ $justify_content = $layout['justify_content'];
 $columns         = $layout['columns'];
 $link_to_post    = $layout['link_to_post'];
 
-if ( empty( $relationship_field ) ) {
+if ( empty( $field_path ) ) {
 	return;
 }
 
@@ -43,29 +48,8 @@ if ( post_type_exists( $parent_type ) ) {
 	}
 }
 
-$pod = pods( $parent_type, $parent_id );
-if ( ! $pod || ! $pod->exists() ) {
-	return;
-}
-
-$raw_related = $pod->field( $relationship_field );
-$related_ids = array();
-
-if ( is_numeric( $raw_related ) ) {
-	$related_ids[] = absint( $raw_related );
-} elseif ( is_array( $raw_related ) ) {
-	if ( isset( $raw_related['ID'] ) ) {
-		$related_ids[] = absint( $raw_related['ID'] );
-	} else {
-		foreach ( $raw_related as $item ) {
-			if ( is_array( $item ) && isset( $item['ID'] ) ) {
-				$related_ids[] = absint( $item['ID'] );
-			} elseif ( is_numeric( $item ) ) {
-				$related_ids[] = absint( $item );
-			}
-		}
-	}
-}
+$resolved    = pods_block_suite_resolve_relation_path( $parent_type, $parent_id, $field_path, $exclude_current );
+$related_ids = $resolved['ids'];
 
 $related_ids = array_values(
 	array_filter(

@@ -16,6 +16,17 @@
       "type": "string",
       "default": ""
     },
+    "fieldPath": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "string"
+      }
+    },
+    "excludeCurrent": {
+      "type": "boolean",
+      "default": false
+    },
     "displayAs": {
       "type": "string",
       "default": "auto"

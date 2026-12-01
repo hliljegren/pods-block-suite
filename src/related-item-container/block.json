@@ -20,6 +20,17 @@
 			"type": "string",
 			"default": ""
 		},
+		"fieldPath": {
+			"type": "array",
+			"default": [],
+			"items": {
+				"type": "string"
+			}
+		},
+		"excludeCurrent": {
+			"type": "boolean",
+			"default": false
+		},
 		"limit": {
 			"type": "number",
 			"default": 0
@@ -65,6 +76,13 @@
 			"padding": true,
 			"margin": true
 		}
+	},
+	"targetPod": {
+		"type": "string",
+		"default": ""
+	},
+	"providesContext": {
+		"postType": "targetPod"
 	},
 	"textdomain": "pods-block-suite",
 	"editorScript": "file:./index.js",

@@ -175,7 +175,7 @@ export default function Edit( { attributes, setAttributes } ) {
 										}
 									/>
 									{ field.type === 'color' && filterFields.includes( field.name ) && (
-										<div style={ { marginLeft: '24px' } }>
+										<div style={ { marginLeft: '24px', marginTop: '-14px', marginBottom: '2px' } }>
 											<CheckboxControl
 												label={ __( 'Use Color Swatches', 'pods-block-suite' ) }
 												checked={ colorSwatchFields.includes( field.name ) }

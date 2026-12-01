@@ -1,0 +1,58 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "pods-block-suite/conditional-container",
+  "version": "1.4.0",
+  "title": "PODS Conditional Container",
+  "category": "widgets",
+  "icon": "visibility",
+  "description": "Conditionally displays or hides inner blocks based on a PODS field or multi-step relationship value.",
+  "attributes": {
+    "selectedPod": {
+      "type": "string",
+      "default": ""
+    },
+    "fieldPath": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "string"
+      }
+    },
+    "excludeCurrent": {
+      "type": "boolean",
+      "default": false
+    },
+    "operator": {
+      "type": "string",
+      "default": "not_empty"
+    },
+    "compareValue": {
+      "type": "string",
+      "default": ""
+    }
+  },
+  "usesContext": [
+    "postId",
+    "postType"
+  ],
+  "supports": {
+    "html": false,
+    "layout": true,
+    "color": {
+      "background": true,
+      "text": true
+    },
+    "spacing": {
+      "padding": true,
+      "margin": true
+    }
+  },
+  "providesContext": {
+    "postType": "selectedPod"
+  },
+  "textdomain": "pods-block-suite",
+  "editorScript": "file:./index.js",
+  "editorStyle": "file:./index.css",
+  "render": "file:./render.php"
+}

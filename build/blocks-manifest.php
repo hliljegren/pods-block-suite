@@ -1,6 +1,66 @@
 <?php
 // This file is generated. Do not modify it manually.
 return array(
+	'conditional-container' => array(
+		'$schema' => 'https://schemas.wp.org/trunk/block.json',
+		'apiVersion' => 3,
+		'name' => 'pods-block-suite/conditional-container',
+		'version' => '1.4.0',
+		'title' => 'PODS Conditional Container',
+		'category' => 'widgets',
+		'icon' => 'visibility',
+		'description' => 'Conditionally displays or hides inner blocks based on a PODS field or multi-step relationship value.',
+		'attributes' => array(
+			'selectedPod' => array(
+				'type' => 'string',
+				'default' => ''
+			),
+			'fieldPath' => array(
+				'type' => 'array',
+				'default' => array(
+					
+				),
+				'items' => array(
+					'type' => 'string'
+				)
+			),
+			'excludeCurrent' => array(
+				'type' => 'boolean',
+				'default' => false
+			),
+			'operator' => array(
+				'type' => 'string',
+				'default' => 'not_empty'
+			),
+			'compareValue' => array(
+				'type' => 'string',
+				'default' => ''
+			)
+		),
+		'usesContext' => array(
+			'postId',
+			'postType'
+		),
+		'supports' => array(
+			'html' => false,
+			'layout' => true,
+			'color' => array(
+				'background' => true,
+				'text' => true
+			),
+			'spacing' => array(
+				'padding' => true,
+				'margin' => true
+			)
+		),
+		'providesContext' => array(
+			'postType' => 'selectedPod'
+		),
+		'textdomain' => 'pods-block-suite',
+		'editorScript' => 'file:./index.js',
+		'editorStyle' => 'file:./index.css',
+		'render' => 'file:./render.php'
+	),
 	'item-container' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
 		'apiVersion' => 3,
@@ -91,6 +151,7 @@ return array(
 			'colorSwatchFields' => array(
 				'type' => 'array',
 				'default' => array(
+					
 				),
 				'items' => array(
 					'type' => 'string'
@@ -133,6 +194,9 @@ return array(
 				'margin' => true
 			)
 		),
+		'providesContext' => array(
+			'postType' => 'selectedPod'
+		),
 		'textdomain' => 'pods-block-suite',
 		'editorScript' => 'file:./index.js',
 		'editorStyle' => 'file:./index.css',
@@ -160,6 +224,19 @@ return array(
 			'relationField' => array(
 				'type' => 'string',
 				'default' => ''
+			),
+			'fieldPath' => array(
+				'type' => 'array',
+				'default' => array(
+					
+				),
+				'items' => array(
+					'type' => 'string'
+				)
+			),
+			'excludeCurrent' => array(
+				'type' => 'boolean',
+				'default' => false
 			),
 			'limit' => array(
 				'type' => 'number',
@@ -210,6 +287,13 @@ return array(
 				'margin' => true
 			)
 		),
+		'targetPod' => array(
+			'type' => 'string',
+			'default' => ''
+		),
+		'providesContext' => array(
+			'postType' => 'targetPod'
+		),
 		'textdomain' => 'pods-block-suite',
 		'editorScript' => 'file:./index.js',
 		'editorStyle' => 'file:./index.css',
@@ -233,6 +317,19 @@ return array(
 			'fieldName' => array(
 				'type' => 'string',
 				'default' => ''
+			),
+			'fieldPath' => array(
+				'type' => 'array',
+				'default' => array(
+					
+				),
+				'items' => array(
+					'type' => 'string'
+				)
+			),
+			'excludeCurrent' => array(
+				'type' => 'boolean',
+				'default' => false
 			),
 			'displayAs' => array(
 				'type' => 'string',

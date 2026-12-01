@@ -73,6 +73,7 @@ function pods_block_suite_init() {
 	register_block_type( __DIR__ . '/build/related-item-container' );
 	register_block_type( __DIR__ . '/build/item-list-container' );
 	register_block_type( __DIR__ . '/build/smart-field' );
+	register_block_type( __DIR__ . '/build/conditional-container' );
 }
 
 /**

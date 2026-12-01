@@ -1,8 +1,10 @@
-.pods-related-container-editor {
+.pods-related-item-container-editor {
 	border: 1px dashed #2271b1;
 	padding: 12px;
 	min-height: 50px;
 	position: relative;
+	box-sizing: border-box;
+	max-width: 100%;
 
 	&::before {
 		content: attr(data-editor-label);

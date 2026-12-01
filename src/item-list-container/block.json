@@ -79,6 +79,9 @@
 			"margin": true
 		}
 	},
+	"providesContext": {
+		"postType": "selectedPod"
+	},
 	"textdomain": "pods-block-suite",
 	"editorScript": "file:./index.js",
 	"editorStyle": "file:./index.css",

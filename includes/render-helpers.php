@@ -191,3 +191,99 @@ function pods_block_suite_render_contextual_inner_blocks( WP_Block $block, $post
 
 	return $rendered_html;
 }
+
+/**
+ * Traverses a chain of PODS relationship fields and returns the final post IDs.
+ *
+ * @param string   $pod_name       Starting POD (e.g. 'project').
+ * @param int      $start_post_id  Starting post ID.
+ * @param string[] $relation_steps List of relationship fields (e.g. ['course', 'projects']).
+ * @param bool     $exclude_start  Whether to exclude the starting post from the final result.
+ * @param int      $max_depth      Safety limit against circular chains.
+ * @return int[] Unique post IDs in order.
+ */
+function pods_block_suite_resolve_relation_path( $pod_name, $start_post_id, array $relation_steps, $exclude_start = false, $max_depth = 4 ) {
+	$steps       = array_slice( array_filter( $relation_steps ), 0, $max_depth );
+	$current_ids = array( absint( $start_post_id ) );
+	$current_pod = $pod_name;
+
+	foreach ( $steps as $field_name ) {
+		if ( empty( $current_ids ) || empty( $current_pod ) ) {
+			return array(
+				'ids' => array(),
+				'pod' => '',
+			);
+		}
+
+		$next_ids = array();
+		$next_pod = '';
+
+		foreach ( $current_ids as $id ) {
+			$pod = pods( $current_pod, $id );
+			if ( ! $pod || ! $pod->exists() ) {
+				continue;
+			}
+
+			if ( '' === $next_pod ) {
+				$field_data = $pod->fields( $field_name );
+				if ( is_object( $field_data ) && method_exists( $field_data, 'get_arg' ) ) {
+					$next_pod = (string) $field_data->get_arg( 'pick_val', '' );
+				} elseif ( is_array( $field_data ) ) {
+					$next_pod = (string) ( $field_data['pick_val'] ?? '' );
+				}
+			}
+
+			$raw = $pod->field( $field_name, array( 'output' => 'ids' ) );
+			if ( is_array( $raw ) ) {
+				foreach ( $raw as $rel_id ) {
+					$next_ids[] = absint( $rel_id );
+				}
+			} elseif ( ! empty( $raw ) ) {
+				$next_ids[] = absint( $raw );
+			}
+		}
+
+		$current_ids = array_values( array_unique( array_filter( $next_ids ) ) );
+		$current_pod = $next_pod;
+	}
+
+	if ( $exclude_start ) {
+		$current_ids = array_values(
+			array_filter(
+				$current_ids,
+				static function ( $id ) use ( $start_post_id ) {
+					return $id !== absint( $start_post_id );
+				}
+			)
+		);
+	}
+
+	return array(
+		'ids' => $current_ids,
+		'pod' => $current_pod,
+	);
+}
+
+/**
+ * Normalizes a field path from block attributes with fallback to a legacy single-field attribute.
+ *
+ * @param array  $attributes   Block attributes.
+ * @param string $legacy_key   Legacy attribute name (e.g. 'fieldName' or 'relationField').
+ * @return string[] Sanitized non-empty field path segments.
+ */
+function pods_block_suite_normalize_field_path( array $attributes, $legacy_key = 'fieldName' ) {
+	if ( ! empty( $attributes['fieldPath'] ) && is_array( $attributes['fieldPath'] ) ) {
+		$path = array_map( 'sanitize_text_field', $attributes['fieldPath'] );
+		$path = array_values( array_filter( $path ) );
+		if ( ! empty( $path ) ) {
+			return $path;
+		}
+	}
+
+	if ( ! empty( $attributes[ $legacy_key ] ) && is_string( $attributes[ $legacy_key ] ) ) {
+		$single = sanitize_text_field( $attributes[ $legacy_key ] );
+		return '' !== $single ? array( $single ) : array();
+	}
+
+	return array();
+}

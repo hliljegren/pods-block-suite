@@ -12,6 +12,7 @@ import {
 import { useCallback } from '@wordpress/element';
 import ServerSideRender from '@wordpress/server-side-render';
 import { usePodsSchema } from '../shared/hooks/usePodsSchema';
+import { FieldPathSelector } from '../shared/components/FieldPathSelector';
 import { preventEditorLinkNavigation } from '../shared/preventEditorLinkNavigation';
 import metadata from './block.json';
 
@@ -19,6 +20,8 @@ export default function Edit( { attributes, setAttributes, context } ) {
 	const {
 		selectedPod,
 		fieldName,
+		fieldPath,
+		excludeCurrent,
 		displayAs,
 		layoutMode,
 		justifyContent,
@@ -59,11 +62,48 @@ export default function Edit( { attributes, setAttributes, context } ) {
 		onAutoSelectPod: handleAutoSelectPod,
 	} );
 
-	// 2. Resolve selected field metadata
-	const allFieldsForPod = activePodData
-		? [ ...activePodData.fields, ...activePodData.standardFields ]
-		: [];
-	const currentFieldMeta = allFieldsForPod.find( ( f ) => f.name === fieldName ) || null;
+	// 2. Resolve selected field path and final target field metadata
+	const effectivePath =
+		Array.isArray( fieldPath ) && fieldPath.length > 0
+			? fieldPath
+			: fieldName
+			? [ fieldName ]
+			: [];
+
+	let targetPodData = activePodData;
+	let currentFieldMeta = null;
+	let pathHasMultiRelation = false;
+
+	if ( schema && targetPodData && effectivePath.length > 0 ) {
+		for ( let i = 0; i < effectivePath.length; i++ ) {
+			const slug = effectivePath[ i ];
+			const fields = [ ...targetPodData.fields, ...( targetPodData.standardFields || [] ) ];
+			const meta = fields.find( ( f ) => f.name === slug ) || null;
+			if ( ! meta ) {
+				currentFieldMeta = null;
+				break;
+			}
+			if ( i === effectivePath.length - 1 ) {
+				currentFieldMeta = meta;
+			} else if ( meta.type === 'pick' && meta.relatedPod && schema[ meta.relatedPod ] ) {
+				if ( meta.isMultiple ) {
+					pathHasMultiRelation = true;
+				}
+				targetPodData = schema[ meta.relatedPod ];
+			} else {
+				currentFieldMeta = null;
+				break;
+			}
+		}
+	}
+
+	// Sant endast om vi har vandrat via minst en relation OCH landat tillbaka på start-POD:en
+	const returnsToRootPod =
+		effectivePath.length >= 2 &&
+		Boolean( selectedPod ) &&
+		targetPodData?.name === selectedPod;
+
+	const activeLeafField = effectivePath[ effectivePath.length - 1 ] || '';
 
 	// Determine effective display mode ('media', 'relation', 'oembed', 'color', 'social', 'link', or 'text')
 	let effectiveMode = 'text';
@@ -71,7 +111,7 @@ export default function Edit( { attributes, setAttributes, context } ) {
 		effectiveMode = displayAs;
 	} else if ( currentFieldMeta ) {
 		if (
-			fieldName === 'post_thumbnail' ||
+			activeLeafField === 'post_thumbnail' ||
 			[ 'file', 'media', 'avatar' ].includes( currentFieldMeta.type )
 		) {
 			effectiveMode = 'media';
@@ -81,14 +121,15 @@ export default function Edit( { attributes, setAttributes, context } ) {
 			effectiveMode = 'oembed';
 		} else if ( currentFieldMeta.type === 'color' ) {
 			effectiveMode = 'color';
-		} else if ( currentFieldMeta.type === 'website' || fieldName === 'permalink' ) {
+		} else if ( currentFieldMeta.type === 'website' || activeLeafField === 'permalink' ) {
 			effectiveMode = 'link';
 		}
 	}
 
 	// Only show the item limit when the field supports multiple values.
 	const isMultiMode = [ 'media', 'relation', 'social' ].includes( effectiveMode );
-	const isMultiValueField = currentFieldMeta ? Boolean( currentFieldMeta.isMultiple ) : true;
+	const isMultiValueField =
+		pathHasMultiRelation || ( currentFieldMeta ? Boolean( currentFieldMeta.isMultiple ) : true );
 	const showMultiItemControls = isMultiMode && isMultiValueField;
 
 	// Retrieve fields from the target POD when a relationship field is selected
@@ -125,60 +166,50 @@ export default function Edit( { attributes, setAttributes, context } ) {
 									setAttributes( {
 										selectedPod: val,
 										fieldName: '',
+										fieldPath: [],
 									} );
 								} }
 							/>
 
 							{ activePodData ? (
-								<div className="components-base-control">
-									<label
-										className="components-base-control__label"
-										htmlFor="pods-smart-field-select"
-										style={ { display: 'block', marginBottom: '6px' } }
-									>
-										{ __( '2. Select Field', 'pods-block-suite' ) }
-									</label>
-									<select
-										id="pods-smart-field-select"
-										className="components-select-control__input"
-										style={ { width: '100%', height: '36px' } }
-										value={ fieldName }
-										onChange={ ( e ) =>
-											setAttributes( { fieldName: e.target.value } )
-										}
-									>
-										<option value="">
-											{ __( '— Select a field —', 'pods-block-suite' ) }
-										</option>
-										{ activePodData.fields.length > 0 && (
-											<optgroup label={ __( 'PODS Fields', 'pods-block-suite' ) }>
-												{ activePodData.fields.map( ( f ) => (
-													<option key={ f.name } value={ f.name }>
-														{ f.label } [{ f.type }]
-													</option>
-												) ) }
-											</optgroup>
-										) }
-										<optgroup label={ __( 'WordPress Standard Fields', 'pods-block-suite' ) }>
-											{ activePodData.standardFields.map( ( f ) => (
-												<option key={ f.name } value={ f.name }>
-													{ f.label }
-												</option>
-											) ) }
-										</optgroup>
-									</select>
-								</div>
+								<FieldPathSelector
+									schema={ schema }
+									rootPod={ selectedPod }
+									value={ effectivePath }
+									onChange={ ( nextPath ) => {
+										setAttributes( {
+											fieldPath: nextPath,
+											fieldName: nextPath[ nextPath.length - 1 ] || '',
+										} );
+									} }
+								/>
 							) : (
 								<TextControl
 									label={ __( 'Or enter field slug manually', 'pods-block-suite' ) }
 									value={ fieldName }
-									onChange={ ( val ) =>
-										setAttributes( { fieldName: val.trim() } )
-									}
+									onChange={ ( val ) => {
+										const trimmed = val.trim();
+										setAttributes( {
+											fieldName: trimmed,
+											fieldPath: trimmed ? [ trimmed ] : [],
+										} );
+									} }
 								/>
 							) }
 
-							{ fieldName && (
+							{ returnsToRootPod && (
+								<CheckboxControl
+									label={ __( 'Exclude current post', 'pods-block-suite' ) }
+									help={ __(
+										'Removes the current post from multi-step relationship results.',
+										'pods-block-suite'
+									) }
+									checked={ Boolean( excludeCurrent ) }
+									onChange={ ( val ) => setAttributes( { excludeCurrent: val } ) }
+								/>
+							) }
+
+							{ effectivePath.length > 0 && (
 								<SelectControl
 									label={ __( 'Display As', 'pods-block-suite' ) }
 									value={ displayAs }
@@ -204,12 +235,13 @@ export default function Edit( { attributes, setAttributes, context } ) {
 									onChange={ ( val ) => setAttributes( { displayAs: val } ) }
 								/>
 							) }
+
 						</>
 					) }
 				</PanelBody>
 
 				{/* CONTEXT-AWARE SETTINGS PANEL */}
-				{ fieldName && (
+				{ effectivePath.length > 0 && (
 					<PanelBody
 						title={ __( 'Display Settings', 'pods-block-suite' ) }
 						initialOpen={ true }
@@ -507,7 +539,7 @@ export default function Edit( { attributes, setAttributes, context } ) {
 			</InspectorControls>
 
 			<div { ...blockProps }>
-				{ ! fieldName ? (
+				{ effectivePath.length === 0 ? (
 					<Placeholder
 						icon="media-default"
 						label={ __( 'PODS Smart Field', 'pods-block-suite' ) }
