@@ -197,6 +197,10 @@ function get_block_wrapper_attributes( $attributes ) {
 	return 'class="' . esc_attr( $attributes['class'] ) . '"';
 }
 
+function wp_interactivity_state( $namespace, $state = array() ) {
+	return $state;
+}
+
 require dirname( __DIR__ ) . '/includes/render-helpers.php';
 require dirname( __DIR__ ) . '/includes/color-filters.php';
 
@@ -232,7 +236,7 @@ $html = render_color_filter();
 foreach ( array( 'array_color', 'object_color' ) as $field ) {
 	$id = 'filter-post-' . $field;
 	expect_color_result( false !== strpos( $html, '<label for="' . $id . '">' ), "$field should have a label" );
-	expect_color_result( false !== strpos( $html, '<select id="' . $id . '" name="pods_filter_post_' . $field . '" onchange="this.form.submit()">' ), "$field should have an enabled dropdown" );
+	expect_color_result( false !== strpos( $html, '<select id="' . $id . '" name="pods_filter_post_' . $field . '">' ), "$field should have an enabled dropdown" );
 }
 expect_color_result( 2 === substr_count( $html, '<option value="red" >Red</option>' ), 'both color dropdowns should include red' );
 expect_color_result( 2 === substr_count( $html, '<option value="brown&quot;test" >&lt;Brown&gt;</option>' ), 'custom color IDs and labels should be escaped' );

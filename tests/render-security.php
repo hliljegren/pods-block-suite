@@ -181,6 +181,10 @@ function get_block_wrapper_attributes( $attributes ) {
 	return 'class="' . $attributes['class'] . '"';
 }
 
+function wp_interactivity_state( $namespace, $state = array() ) {
+	return $state;
+}
+
 require dirname( __DIR__ ) . '/includes/render-helpers.php';
 
 function expect_result( $condition, $message ) {

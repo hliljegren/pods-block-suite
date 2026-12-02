@@ -255,10 +255,12 @@ $pod->find( $find_params );
 
 // 3. BUILD FRONTEND VISITOR FILTER FORM HTML (IF ENABLED)
 $filter_form_html = '';
+$filter_option_labels = array();
+$filter_labels = array();
 if ( ! empty( $filter_fields ) || $enable_search ) {
 	ob_start();
 	?>
-	<form method="get" class="pods-list-filters-form" action="<?php echo esc_url( strtok( $_SERVER['REQUEST_URI'], '?' ) ); ?>">
+	<form method="get" class="pods-list-filters-form" data-wp-init="callbacks.markLive" data-wp-class--is-live="state.isLive" data-wp-on--submit="actions.submit" data-wp-on--change="actions.change" data-wp-on--input="actions.input" action="<?php echo esc_url( strtok( $_SERVER['REQUEST_URI'], '?' ) ); ?>">
 		<?php
 		foreach ( $filter_errors as $filter_error ) {
 			printf( '<p class="pods-filter-error" role="alert">%s</p>', esc_html( $filter_error ) );
@@ -288,6 +290,7 @@ if ( ! empty( $filter_fields ) || $enable_search ) {
 			$cur_val    = $active_filters[ $f_slug ]['value'] ?? '';
 			$cur_op     = $active_filters[ $f_slug ]['op'] ?? '=';
 			$input_id   = 'filter-' . esc_attr( $selected_pod . '-' . $f_slug );
+			$filter_labels[ $f_slug ] = $f_label;
 			$use_swatches = 'color' === $f_type && in_array( $f_slug, $color_swatch_fields, true );
 			?>
 			<div class="pods-filter-control">
@@ -300,13 +303,13 @@ if ( ! empty( $filter_fields ) || $enable_search ) {
 						<legend><?php echo esc_html( $f_label ); ?></legend>
 						<div class="pods-color-swatches-options">
 							<label class="pods-color-swatch pods-color-swatch-all">
-								<input type="radio" name="<?php echo esc_attr( $param_name ); ?>" value="" <?php checked( $cur_val, '' ); ?> onchange="this.form.submit()" />
+								<input type="radio" name="<?php echo esc_attr( $param_name ); ?>" value="" <?php checked( $cur_val, '' ); ?> />
 								<span><?php esc_html_e( 'All', 'pods-block-suite' ); ?></span>
 							</label>
 							<?php foreach ( $color_list as $color_id => $color_label ) : ?>
 								<?php $swatch_color = pods_block_suite_color_swatch( $color_ranges[ $color_id ] ?? null ); ?>
 								<label class="pods-color-swatch" title="<?php echo esc_attr( $color_label ); ?>">
-									<input type="radio" name="<?php echo esc_attr( $param_name ); ?>" value="<?php echo esc_attr( $color_id ); ?>" <?php checked( (string) $cur_val, (string) $color_id ); ?> onchange="this.form.submit()" />
+									<input type="radio" name="<?php echo esc_attr( $param_name ); ?>" value="<?php echo esc_attr( $color_id ); ?>" <?php checked( (string) $cur_val, (string) $color_id ); ?> />
 									<?php if ( $swatch_color ) : ?>
 										<span class="pods-color-swatch-color" style="background-color: <?php echo esc_attr( $swatch_color ); ?>" aria-hidden="true"></span>
 										<span class="pods-color-swatch-name"><?php echo esc_html( $color_label ); ?></span>
@@ -318,7 +321,7 @@ if ( ! empty( $filter_fields ) || $enable_search ) {
 						</div>
 					</fieldset>
 				<?php elseif ( 'color' === $f_type ) : ?>
-					<select id="<?php echo $input_id; ?>" name="<?php echo esc_attr( $param_name ); ?>" onchange="this.form.submit()">
+					<select id="<?php echo $input_id; ?>" name="<?php echo esc_attr( $param_name ); ?>">
 						<option value=""><?php echo esc_html( sprintf( __( 'All (%s)', 'pods-block-suite' ), $f_label ) ); ?></option>
 						<?php foreach ( $color_list as $color_id => $color_label ) : ?>
 							<option value="<?php echo esc_attr( $color_id ); ?>" <?php selected( (string) $cur_val, (string) $color_id ); ?>><?php echo esc_html( $color_label ); ?></option>
@@ -398,8 +401,9 @@ if ( ! empty( $filter_fields ) || $enable_search ) {
 							}
 						}
 					}
+					$filter_option_labels[ $f_slug ] = $options;
 					?>
-					<select id="<?php echo $input_id; ?>" name="<?php echo esc_attr( $param_name ); ?>" onchange="this.form.submit()">
+					<select id="<?php echo $input_id; ?>" name="<?php echo esc_attr( $param_name ); ?>">
 						<option value=""><?php echo esc_html( sprintf( __( 'All (%s)', 'pods-block-suite' ), $f_label ) ); ?></option>
 						<?php foreach ( $options as $opt_value => $opt_label ) : ?>
 							<option value="<?php echo esc_attr( $opt_value ); ?>" <?php selected( (string) $cur_val, (string) $opt_value ); ?>>
@@ -456,22 +460,67 @@ if ( ! empty( $filter_fields ) || $enable_search ) {
 
 		<div class="pods-filter-actions">
 			<button type="submit" class="pods-filter-submit"><?php esc_html_e( 'Filter', 'pods-block-suite' ); ?></button>
-			<?php if ( $has_active_form ) : ?>
-				<?php
-				$reset_args = array( $search_param, $page_param );
-				foreach ( $filter_fields as $f_slug ) {
-					$reset_args[] = 'pods_filter_' . $selected_pod . '_' . $f_slug;
-					$reset_args[] = 'pods_filter_' . $selected_pod . '_' . $f_slug . '_op';
-				}
-				?>
-				<a href="<?php echo esc_url( remove_query_arg( $reset_args ) ); ?>" class="pods-filter-reset">
-					<?php esc_html_e( 'Reset filters', 'pods-block-suite' ); ?>
-				</a>
-			<?php endif; ?>
 		</div>
 	</form>
 	<?php
 	$filter_form_html = ob_get_clean();
+}
+
+// 3b. BUILD ACTIVE FILTER PILLS
+$pills_html = '';
+if ( $has_active_form ) {
+	$pill_items = array();
+	$reset_args = array( $search_param, $page_param );
+
+	if ( $enable_search && '' !== $search_value ) {
+		$pill_items[] = array(
+			'label' => sprintf( '%s: %s', __( 'Search', 'pods-block-suite' ), $search_value ),
+			'url'   => remove_query_arg( array( $search_param, $page_param ) ),
+		);
+	}
+
+	foreach ( $filter_fields as $f_slug ) {
+		$param_name   = 'pods_filter_' . $selected_pod . '_' . $f_slug;
+		$reset_args[] = $param_name;
+		$reset_args[] = $param_name . '_op';
+
+		$pill_val = $active_filters[ $f_slug ]['value'] ?? '';
+		if ( '' === $pill_val || ! isset( $filter_labels[ $f_slug ] ) ) {
+			continue;
+		}
+
+		$pill_op   = $active_filters[ $f_slug ]['op'];
+		$pill_text = $pill_val;
+		if ( isset( $color_list[ $pill_val ] ) && isset( $color_ranges ) && is_array( $color_list ) ) {
+			$pill_text = $color_list[ $pill_val ];
+		} elseif ( isset( $filter_option_labels[ $f_slug ][ $pill_val ] ) ) {
+			$pill_text = $filter_option_labels[ $f_slug ][ $pill_val ];
+		}
+		if ( '=' !== $pill_op ) {
+			$pill_text = $pill_op . ' ' . $pill_text;
+		}
+
+		$pill_items[] = array(
+			'label' => sprintf( '%s: %s', $filter_labels[ $f_slug ], $pill_text ),
+			'url'   => remove_query_arg( array( $param_name, $param_name . '_op', $page_param ) ),
+		);
+	}
+
+	ob_start();
+	?>
+	<div class="pods-active-filters" role="group" aria-label="<?php esc_attr_e( 'Active filters', 'pods-block-suite' ); ?>">
+		<?php foreach ( $pill_items as $pill ) : ?>
+			<a href="<?php echo esc_url( $pill['url'] ); ?>" class="pods-filter-pill" data-wp-on--click="actions.navigateLink" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: filter description */ __( 'Remove filter %s', 'pods-block-suite' ), $pill['label'] ) ); ?>">
+				<span class="pods-filter-pill-label"><?php echo esc_html( $pill['label'] ); ?></span>
+				<span class="pods-filter-pill-remove" aria-hidden="true">&times;</span>
+			</a>
+		<?php endforeach; ?>
+		<a href="<?php echo esc_url( remove_query_arg( $reset_args ) ); ?>" class="pods-filter-reset" data-wp-on--click="actions.navigateLink">
+			<?php esc_html_e( 'Reset filters', 'pods-block-suite' ); ?>
+		</a>
+	</div>
+	<?php
+	$pills_html = ob_get_clean();
 }
 
 // 4. LOOP THROUGH MATCHING POD ITEMS AND RENDER INNER BLOCKS
@@ -571,10 +620,10 @@ if ( $enable_pagination && $limit > 0 ) {
 			</span>
 			<div class="pods-pagination-links">
 				<?php if ( $prev_url ) : ?>
-					<a href="<?php echo esc_url( $prev_url ); ?>" class="pods-pagination-prev">&laquo; <?php esc_html_e( 'Previous', 'pods-block-suite' ); ?></a>
+					<a href="<?php echo esc_url( $prev_url ); ?>" class="pods-pagination-prev" data-wp-on--click="actions.navigateLink">&laquo; <?php esc_html_e( 'Previous', 'pods-block-suite' ); ?></a>
 				<?php endif; ?>
 				<?php if ( $next_url ) : ?>
-					<a href="<?php echo esc_url( $next_url ); ?>" class="pods-pagination-next"><?php esc_html_e( 'Next', 'pods-block-suite' ); ?> &raquo;</a>
+					<a href="<?php echo esc_url( $next_url ); ?>" class="pods-pagination-next" data-wp-on--click="actions.navigateLink"><?php esc_html_e( 'Next', 'pods-block-suite' ); ?> &raquo;</a>
 				<?php endif; ?>
 			</div>
 		</nav>
@@ -584,18 +633,27 @@ if ( $enable_pagination && $limit > 0 ) {
 }
 
 // 6. OUTPUT COMPLETE BLOCK
+wp_interactivity_state( 'pods-block-suite/item-list', array(
+		'isLoading' => false,
+		'isLive'    => false,
+	) );
 $wrapper_attributes = get_block_wrapper_attributes(
 	array(
-		'class' => 'pods-item-list-container',
+		'class'                  => 'pods-item-list-container',
+		'data-wp-interactive'    => 'pods-block-suite/item-list',
+		'data-wp-router-region'  => 'pods-item-list-' . $selected_pod,
+		'data-wp-class--is-loading' => 'state.isLoading',
+		'data-wp-bind--aria-busy'   => 'state.isLoading',
 		'style' => sprintf( '--pods-columns: %d; --pods-justify-content: %s;', $columns, esc_attr( $justify_content ) ),
 	)
 );
 
 printf(
-	'<div %1$s>%2$s<div class="pods-item-list-grid is-direction-%3$s">%4$s</div>%5$s</div>',
+	'<div %1$s>%2$s%6$s<div class="pods-item-list-grid is-direction-%3$s">%4$s</div>%5$s</div>',
 	$wrapper_attributes,
 	$filter_form_html,
 	esc_attr( $flex_direction ),
 	$items_html,
-	$pagination_html
+	$pagination_html,
+	$pills_html
 );

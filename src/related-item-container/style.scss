@@ -1,4 +1,7 @@
+// related-item-container/style.scss
+
 @use '../shared/styles/flex-layout' as flex;
+@use '../shared/styles/theme-tokens' as tokens; // Not used currrently, but for future development
 
 .wp-block-pods-block-suite-related-item-container {
 	@include flex.pods-flex-container(

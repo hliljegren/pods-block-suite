@@ -1,6 +1,10 @@
+// item-list-container/style.scss
+
 @use '../shared/styles/flex-layout' as flex;
+@use '../shared/styles/theme-tokens' as tokens;
 
 .wp-block-pods-block-suite-item-list-container {
+	@include tokens.pods-theme-tokens;
 	@include flex.pods-flex-container(
 		'.pods-item-list-grid',
 		'.pods-list-item',
@@ -64,7 +68,7 @@
 	.pods-color-swatch-color {
 		width: 2rem;
 		height: 2rem;
-		border: 1px solid #777;
+		border: 1px solid var(--pbs-border-strong);
 		border-radius: 50%;
 	}
 
@@ -106,11 +110,11 @@
 	.pods-list-filters-form {
 		display: flex;
 		flex-wrap: wrap;
-		align-items: flex-end;
 		gap: 1rem;
 		margin-bottom: 1.75rem;
 		padding: 1rem;
-		background-color: rgba(0, 0, 0, 0.03);
+		background-color: var(--pbs-surface-subtle);
+		border: 1px solid var(--pbs-border);
 		border-radius: 6px;
 
 		.pods-filter-control {
@@ -128,11 +132,13 @@
 			input[type="text"],
 			input[type="number"] {
 				padding: 0.45rem 0.65rem;
-				border: 1px solid #ccc;
+				border: 1px solid var(--pbs-border-strong);
 				border-radius: 4px;
+				font-family: inherit;
 				font-size: 0.95rem;
-				background-color: #fff;
-				color: inherit;
+				background-color: var(--pbs-bg);
+				color: var(--pbs-fg);
+				margin: auto;
 			}
 		}
 
@@ -159,28 +165,22 @@
 			gap: 0.75rem;
 
 			.pods-filter-submit {
+				@at-root .wp-block-pods-block-suite-item-list-container .pods-list-filters-form.is-live .pods-filter-submit {
+					display: none;
+				}
+
 				padding: 0.5rem 1.1rem;
 				border: none;
 				border-radius: 4px;
-				background-color: #2271b1;
-				color: #fff;
+				background-color: var(--pbs-accent);
+				color: var(--pbs-accent-fg);
 				font-weight: 600;
 				cursor: pointer;
 				font-size: 0.95rem;
+				font-family: inherit;
 
 				&:hover {
-					background-color: #135e96;
-				}
-			}
-
-			.pods-filter-reset {
-				font-size: 0.9rem;
-				text-decoration: underline;
-				color: inherit;
-				opacity: 0.8;
-
-				&:hover {
-					opacity: 1;
+					background-color: var(--pbs-accent-hover);
 				}
 			}
 		}
@@ -247,6 +247,47 @@
 		}
 	}
 
+	.pods-active-filters {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem;
+		margin-bottom: 1rem;
+
+		.pods-filter-pill {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.4rem;
+			padding: 0.2rem 0.7rem;
+			border-radius: 999px;
+			background: var(--pbs-surface-subtle);
+			border: 1px solid var(--pbs-border);
+			color: inherit;
+			font-size: 0.85rem;
+			text-decoration: none;
+
+			&:hover {
+				background: var(--pbs-surface-hover);
+			}
+		}
+
+		.pods-filter-pill-remove {
+			font-size: 1.1rem;
+			line-height: 1;
+		}
+
+		.pods-filter-reset {
+			font-size: 0.9rem;
+			text-decoration: underline;
+			color: inherit;
+			opacity: 0.8;
+
+			&:hover {
+				opacity: 1;
+			}
+		}
+	}
+
 	/* Pagination */
 	.pods-list-pagination {
 		display: flex;
@@ -254,7 +295,7 @@
 		align-items: center;
 		margin-top: 2rem;
 		padding-top: 1rem;
-		border-top: 1px solid rgba(0, 0, 0, 0.1);
+		border-top: 1px solid var(--pbs-border);
 		font-size: 0.95rem;
 
 		.pods-pagination-links {

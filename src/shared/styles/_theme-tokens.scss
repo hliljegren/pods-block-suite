@@ -1,0 +1,19 @@
+@mixin pods-theme-tokens {
+	/* Backgrounds and text */
+	--pbs-bg: var(--wp--preset--color--base, var(--wp--preset--color--background, #ffffff));
+	--pbs-fg: var(--wp--preset--color--contrast, var(--wp--preset--color--foreground, #1e1e1e));
+
+	/* Accent color */
+	--pbs-accent: var(--wp--preset--color--accent-1, var(--wp--preset--color--primary, #2271b1));
+	--pbs-accent-hover: color-mix(in srgb, var(--pbs-accent) 85%, #000000);
+	--pbs-accent-fg: var(--pbs-bg);
+
+	/* Dynamic shades based on currentColor */
+	--pbs-border: color-mix(in srgb, currentColor 20%, transparent);
+	--pbs-border-strong: color-mix(in srgb, currentColor 35%, transparent);
+	--pbs-surface-subtle: color-mix(in srgb, currentColor 5%, transparent);
+	--pbs-surface-hover: color-mix(in srgb, currentColor 10%, transparent);
+
+    /* Monospace font */
+    --pbs-monospace: var(--wp--preset--font-family--monospace, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
+}

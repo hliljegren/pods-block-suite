@@ -4,7 +4,7 @@ Tags:              pods, gutenberg, blocks, custom-fields, dynamic-content
 Requires at least: 6.5
 Tested up to:      6.7
 Requires PHP:      7.4
-Stable tag:        1.4.0
+Stable tag:        1.5.0
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -74,6 +74,14 @@ Store the video URL in a standard PODS **Website** or **Plain Text** field, then
 Yes. All interface strings use the `pods-block-suite` text domain and `@wordpress/i18n` / WordPress PHP localization functions.
 
 == Changelog ==
+
+= 1.5.0 =
+* **PODS Item List Container** now filters and paginates live with the **WordPress Interactivity API**: changing a filter, searching, paging or clearing filters updates the list without a full page reload.
+* The URL is kept in sync with `history.pushState`, so filtered views can be bookmarked and shared, and the browser back/forward buttons work.
+* As filtering is applied automatically the `Filter` button is hidden when JavaScript is active and remains as a fallback without JavaScript.
+* Added removable pills for each active filter, followed by a "Reset filters" link.
+* Colors and the monospace font in block styles now use `--pbs-*` CSS custom properties that follow the active theme's color palette and can be overridden by themes.
+* Requires WordPress 6.5 or later for the Interactivity API router.
 
 = 1.4.0 =
 * Added **PODS Conditional Container** (`pods-block-suite/conditional-container`) for conditionally showing or hiding inner blocks based on field values or multi-step relationship paths (`not_empty`, `empty`, `equals`, `not_equals`, numeric comparisons, and `contains`).

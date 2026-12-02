@@ -24,6 +24,7 @@ Queries and lists items from any selected POD with configurable sorting, paginat
 * **Color fields (`color`):** Filter by named HSL color families, using a dropdown or the optional **Use Color Swatches** setting for each enabled color field. Colors below 15% lightness are black, colors at 90% lightness or higher are white, and colors in between with saturation below 10% are gray. Other colors match hue-based families; some light pinks also match red.
 * **Numeric & Currency fields (`number`, `currency`):** Rendered with a comparison operator selector (`=`, `>`, `>=`, `<`, `<=`) paired with a numeric input.
 * **Text fields & Keyword Search:** Rendered as text inputs for partial matching.
+* **Live filtering & pagination:** Built on the WordPress Interactivity API. Filters, search and pagination update the list in place, and the URL is synced with `history.pushState` so filtered views can be bookmarked or shared. Active filters are shown as removable pills with a "Reset filters" link. Without JavaScript the form falls back to a regular page load using the Filter button.
 
 ### 4. PODS Smart Field (`pods-block-suite/smart-field`)
 A context-aware field block with dynamic POD and cascading field path selectors (including WordPress standard fields supported by the selected POD). Traverse one or more relationships directly (e.g. `author → post_title` or `course → projects → post_title`) and automatically adapt output based on field type or manual **Display As** override:
@@ -68,6 +69,32 @@ add_filter( 'pods_block_suite_color_ranges', function ( $ranges ) {$ranges['brow
 Each family may have multiple alternative ranges; omitted components are unrestricted. Hue is in degrees (0–360), saturation and lightness in percent (0–100). Bounds include the start and exclude the end, except that an end of 100 includes 100% for saturation and lightness. Hue bounds can wrap around zero, e.g. [345, 15]. Families can overlap. Invalid or missing rules produce an error when selected.
 Swatches show a representative color from the first range, not an exact stored color. Families with invalid or missing ranges are shown as text.
 Distinct metadata-backed colors and their HSL values are cached for up to one hour and invalidated by WordPress metadata changes. Table-backed and user-meta colors are read on each filtered request. Large numbers of distinct colors can still make queries expensive.
+
+## Theme Colors & Styling
+
+The **Item List Container** and **Smart Field** blocks style themselves with CSS custom properties, defined by `src/shared/styles/_theme-tokens.scss`. By default they try to pick up your theme's `theme.json` palette (`base`/`background`, `contrast`/`foreground`, `accent-1`/`primary`) and fall back to neutral defaults.
+
+| Variable | Purpose |
+| --- | --- |
+| `--pbs-bg` / `--pbs-fg` | Background and text color |
+| `--pbs-accent`, `--pbs-accent-hover`, `--pbs-accent-fg` | Buttons and highlights, and the text color on them |
+| `--pbs-border`, `--pbs-border-strong` | Borders, derived from `currentColor` |
+| `--pbs-surface-subtle`, `--pbs-surface-hover` | Pills and hover backgrounds, derived from `currentColor` |
+| `--pbs-monospace` | Monospace font stack |
+
+The variables are set on the block wrapper, so override them with a selector targeting the block (a rule on `:root` is overridden by the block's own definition):
+
+```css
+.wp-block-pods-block-suite-item-list-container,
+.wp-block-pods-block-suite-smart-field {
+	--pbs-accent: #b3261e;
+	--pbs-accent-fg: #fff;
+	--pbs-monospace: "JetBrains Mono", monospace;
+}
+```
+
+Alternatively, define the palette slugs above in your `theme.json` and the blocks follow automatically.
+
 ## Architecture & Shared Modules
 To keep the codebase DRY and maintainable across all blocks, shared logic is organized under `src/shared/` and `includes/`:
 
@@ -96,6 +123,14 @@ npm run plugin-zip # Create a clean WordPress plugin zip
 ```
 
 ## Changelog
+### 1.5.0
+* **PODS Item List Container** now filters and paginates live with the **WordPress Interactivity API**: changing a filter, searching, paging or clearing filters updates the list without a full page reload.
+* The URL is kept in sync with `history.pushState`, so filtered views can be bookmarked and shared, and the browser back/forward buttons work.
+* As filtering is applied automatically the `Filter` button is hidden when JavaScript is active and remains as a fallback without JavaScript.
+* Added removable pills for each active filter, followed by a "Reset filters" link.
+* Colors and the monospace font in block styles now use `--pbs-*` CSS custom properties that follow the active theme's color palette and can be overridden by themes.
+* As we now use the **WordPress Interactivity API** WordPress 6.5 or later is now a requirement.
+
 ### 1.4.0
 * Added **PODS Conditional Container** (```pods-block-suite/conditional-container```) for conditionally showing or hiding inner blocks based on field values or multi-step relationship paths (```not_empty```, ```empty```, ```equals```, ```not_equals```, numeric comparisons, and ```contains```).
 * Added cascading multi-step relationship path selection (```FieldPathSelector```) to **PODS Smart Field***, **PODS Related Item Container**, and **PODS Conditional Container**.
