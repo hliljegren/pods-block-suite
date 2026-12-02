@@ -549,14 +549,17 @@ export default function Edit( { attributes, setAttributes, context } ) {
 						) }
 					/>
 				) : (
-					<ServerSideRender
-						block={ metadata.name }
-						attributes={ attributes }
-						urlQueryArgs={ {
-							context_post_id: context.postId || 0,
-							context_post_type: context.postType || '',
-						} }
-					/>
+					<div className="pods-smart-field-editor-preview">
+						<ServerSideRender
+							className="pods-smart-field-editor-preview-content"
+							block={ metadata.name }
+							attributes={ attributes }
+							urlQueryArgs={ {
+								context_post_id: context.postId || 0,
+								context_post_type: context.postType || '',
+							} }
+						/>
+					</div>
 				) }
 			</div>
 		</>

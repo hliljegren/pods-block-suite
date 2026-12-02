@@ -29,7 +29,8 @@ const dependencies = {
 		Spinner: wrapper,
 	},
 	'@wordpress/element': { useCallback: ( callback ) => callback },
-	'@wordpress/server-side-render': () => null,
+	'@wordpress/server-side-render': ( { className } ) =>
+		React.createElement( 'div', { className } ),
 	'../shared/hooks/usePodsSchema': {
 		usePodsSchema: () => ( {
 			schema: {},
@@ -38,6 +39,7 @@ const dependencies = {
 			activePodData: { fields: [ field ], standardFields: [] },
 		} ),
 	},
+	'../shared/components/FieldPathSelector': { FieldPathSelector: () => null },
 	'../shared/preventEditorLinkNavigation': { preventEditorLinkNavigation: () => {} },
 	'./block.json': metadata,
 };
@@ -60,7 +62,7 @@ function renderEditor( fieldInfo, layoutMode = metadata.attributes.layoutMode.de
 	field = fieldInfo;
 	controls = [];
 	const updates = [];
-	renderToStaticMarkup( React.createElement( Edit, {
+	const markup = renderToStaticMarkup( React.createElement( Edit, {
 		attributes: {
 			selectedPod: 'post',
 			fieldName: field.name,
@@ -71,7 +73,7 @@ function renderEditor( fieldInfo, layoutMode = metadata.attributes.layoutMode.de
 		context: {},
 		setAttributes: ( value ) => updates.push( value ),
 	} ) );
-	return { controls, updates };
+	return { controls, updates, markup };
 }
 
 test( 'single title and image expose layout and justification without a multi-item limit', () => {
@@ -86,6 +88,11 @@ test( 'single title and image expose layout and justification without a multi-it
 		assert.ok( result.controls.some( ( control ) => control.label === 'Justify Content' ) );
 		assert.ok( ! result.controls.some( ( control ) => control.label === 'Max Items to Display (0 = Unlimited)' ) );
 	}
+} );
+
+test( 'editor preview exposes wrappers for inherited media sizing', () => {
+	const { markup } = renderEditor( { name: 'post_thumbnail', type: 'file', isMultiple: false } );
+	assert.match( markup, /class="pods-smart-field-editor-preview"><div class="pods-smart-field-editor-preview-content"/ );
 } );
 
 test( 'multi-value fields retain their column layout and list controls', () => {

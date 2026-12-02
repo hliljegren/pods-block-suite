@@ -5,6 +5,17 @@
 .wp-block-pods-block-suite-smart-field {
 	@include tokens.pods-theme-tokens;
 
+	// A font size or line height chosen on the block must reach the inner text element,
+	// which would otherwise keep its own (e.g. heading) size.
+	&[class*="-font-size"] .pods-smart-field-text,
+	&[style*="font-size"] .pods-smart-field-text {
+		font-size: inherit;
+	}
+
+	&[style*="line-height"] .pods-smart-field-text {
+		line-height: inherit;
+	}
+
 	&.is-layout-column {
 		display: flex;
 		flex-direction: column;
@@ -36,8 +47,31 @@
 	img,
 	video {
 		max-width: 100%;
+		max-height: inherit;
 		height: auto;
 		display: block;
+	}
+
+	// Pass a max-height set on the block (e.g. via Additional CSS) down to the media element.
+	.pods-smart-field-item,
+	.pods-smart-field-list,
+	.pods-smart-field-list li,
+	.pods-smart-field-post-link,
+	.pods-smart-field-media-link {
+		max-height: inherit;
+	}
+
+	.pods-smart-field-editor-preview,
+	.pods-smart-field-editor-preview > div,
+	.pods-smart-field-editor-preview > div > div,
+	.pods-smart-field-editor-preview-content,
+	.pods-smart-field-editor-preview-content > .pods-smart-field {
+		max-height: inherit;
+	}
+
+	img {
+		width: auto;
+		object-fit: contain;
 	}
 
 	audio {

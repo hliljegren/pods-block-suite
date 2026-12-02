@@ -61,46 +61,43 @@ if (empty($field_name)) {
 
 $is_editor_preview = defined('REST_REQUEST') && REST_REQUEST;
 
-// 1. Retrieve Post ID and Post Type from block context (or ServerSideRender query args)
+// 1. Retrieve Post ID and Post Type from block context.
 $post_id = $block->context['postId'] ?? 0;
 $post_type = $block->context['postType'] ?? '';
 
-if (!$post_id && isset($_GET['context_post_id'])) {
+// ServerSideRender reconstructs the block without its parent context.
+$has_editor_context = $is_editor_preview && isset($_GET['context_post_id'], $_GET['context_post_type']);
+if ($has_editor_context && ($_GET['context_post_id'] || $_GET['context_post_type'])) {
 	$post_id = absint($_GET['context_post_id']);
-}
-if (!$post_type && isset($_GET['context_post_type'])) {
 	$post_type = sanitize_key($_GET['context_post_type']);
 }
 
-if (!$post_id) {
+if (!$post_id && !$has_editor_context) {
 	$post_id = get_the_ID();
 }
 if ($post_id && !$post_type) {
 	$post_type = get_post_type($post_id);
 }
 
-// Editor Preview Fallback: If inside a list container (where current page post_type differs from selectedPod),
-// fetch a sample published item from selectedPod so the editor shows a live preview.
-if ($is_editor_preview && !empty($selected_pod) && $post_type !== $selected_pod) {
-	$query_args = array(
+// A list can provide its post type while the inherited post ID still belongs to the page.
+$context_post = $post_id ? get_post($post_id) : null;
+if ($has_editor_context && $selected_pod && post_type_exists($selected_pod)
+	&& (!$context_post || $context_post->post_type !== $selected_pod || $post_type !== $selected_pod)) {
+	$sample_posts = get_posts(array(
 		'post_type' => $selected_pod,
 		'posts_per_page' => 1,
 		'post_status' => 'publish',
-	);
-
-	if ('post_thumbnail' === $field_name) {
-		$query_args['meta_key'] = '_thumbnail_id';
-	}
-
-	$sample_posts = get_posts($query_args);
-	if (empty($sample_posts) && isset($query_args['meta_key'])) {
-		unset($query_args['meta_key']);
-		$sample_posts = get_posts($query_args);
-	}
+		'has_password' => false,
+	));
 
 	if (!empty($sample_posts)) {
 		$post_id = $sample_posts[0]->ID;
 		$post_type = $selected_pod;
+	} else {
+		echo '<div class="pods-smart-field-empty" style="opacity:0.6;font-style:italic;">' .
+			esc_html__('PODS Smart Field: No published, unprotected items are available for this POD.', 'pods-block-suite') .
+			'</div>';
+		return;
 	}
 }
 

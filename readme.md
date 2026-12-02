@@ -36,6 +36,9 @@ A context-aware field block with dynamic POD and cascading field path selectors 
 * **Layout Controls:** Row (default) or column Flexbox layout and `justify-content` alignment for every field. Media, relationship, and social fields—as well as multi-step paths traversing one-to-many relationships—also support list layouts and item limits.
 * **URLs & Text:** Clickable links (with custom label and `target="_blank"` options) or semantic HTML text wrappers (`<div>`, `<p>`, `<h2>`, `<h3>`, `<span>`).
 
+In the editor, when the current context is not an item of the selected post-type POD, Smart Field previews the first published, non-password-protected item. This is only a preview; frontend output still uses the actual post context.
+Images and videos inherit a `max-height` set on the Smart Field block, including in the editor preview.
+
 ### 5. PODS Conditional Container (`pods-block-suite/conditional-container`)
 Visually replaces legacy `[if ...]` / `[else]` template tags in the Block Editor by conditionally rendering inner blocks based on a PODS field or multi-step relationship path.
 * **Supported Operators:** `Is not empty (has value)`, `Is empty (no value / 0 items)`, `Equals (=)`, `Does not equal (!=)`, `Greater than (>)`, `Greater than or equal (>=)`, `Less than (<)`, `Less than or equal (<=)`, and `Contains text`.
@@ -123,6 +126,11 @@ npm run plugin-zip # Create a clean WordPress plugin zip
 ```
 
 ## Changelog
+### 1.5.1
+* Smart Field previews use a published, unprotected sample item when the editor has no matching post context.
+* Fixed Smart Field image and video max-height inheritance, including in editor previews.
+* Fixed Smart Field text inheritance of block font size and line height.
+
 ### 1.5.0
 * **PODS Item List Container** now filters and paginates live with the **WordPress Interactivity API**: changing a filter, searching, paging or clearing filters updates the list without a full page reload.
 * The URL is kept in sync with `history.pushState`, so filtered views can be bookmarked and shared, and the browser back/forward buttons work.

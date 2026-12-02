@@ -4,7 +4,7 @@ Tags:              pods, gutenberg, blocks, custom-fields, dynamic-content
 Requires at least: 6.5
 Tested up to:      6.7
 Requires PHP:      7.4
-Stable tag:        1.5.0
+Stable tag:        1.5.1
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -36,6 +36,9 @@ A complete suite of Gutenberg blocks for PODS that lets you display, loop, filte
    * **Relationships:** Single or multi-item links/lists displaying any chosen field from the related post.
    * **Layout Controls:** Row (default) or column Flexbox layout and alignment for every field. Multi-value media, relationship, and social fields—as well as multi-step paths traversing one-to-many relationships—can also use list layouts and item limits.
    * **URLs & Text:** Clickable links (with custom label and `target="_blank"` options) or semantic HTML text wrappers (`<div>`, `<p>`, `<h2>`, `<h3>`, `<span>`).
+
+   In the editor, when the current context is not an item of the selected post-type POD, Smart Field previews the first published, non-password-protected item. This is only a preview; frontend output still uses the actual post context.
+   Images and videos inherit a `max-height` set on the Smart Field block, including in the editor preview.
 
 5. **PODS Conditional Container (`pods-block-suite/conditional-container`)**
    Visually replaces legacy `[if ...]` / `[else]` template tags in the Block Editor. Conditionally renders nested inner blocks—such as section headings, fallback notices, or related item grids—based on any PODS field or multi-step relationship path (`is not empty`, `is empty`, `equals`, `does not equal`, numeric comparisons, and `contains`), with optional exclusion of the current post on self-referencing paths.
@@ -74,6 +77,11 @@ Store the video URL in a standard PODS **Website** or **Plain Text** field, then
 Yes. All interface strings use the `pods-block-suite` text domain and `@wordpress/i18n` / WordPress PHP localization functions.
 
 == Changelog ==
+
+= 1.5.1 =
+* Smart Field previews use a published, unprotected sample item when the editor has no matching post context.
+* Fixed Smart Field image and video max-height inheritance, including in editor previews.
+* Fixed Smart Field text inheritance of block font size and line height.
 
 = 1.5.0 =
 * **PODS Item List Container** now filters and paginates live with the **WordPress Interactivity API**: changing a filter, searching, paging or clearing filters updates the list without a full page reload.
