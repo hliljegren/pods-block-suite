@@ -5,7 +5,7 @@ return array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
 		'apiVersion' => 3,
 		'name' => 'pods-block-suite/conditional-container',
-		'version' => '1.5.1',
+		'version' => '1.5.3',
 		'title' => 'PODS Conditional Container',
 		'category' => 'widgets',
 		'icon' => 'visibility',
@@ -65,7 +65,7 @@ return array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
 		'apiVersion' => 3,
 		'name' => 'pods-block-suite/item-container',
-		'version' => '1.5.1',
+		'version' => '1.5.3',
 		'title' => 'PODS Item Container',
 		'category' => 'widgets',
 		'icon' => 'database',
@@ -82,6 +82,14 @@ return array(
 			'linkToPost' => array(
 				'type' => 'boolean',
 				'default' => false
+			),
+			'allowUrlOverride' => array(
+				'type' => 'boolean',
+				'default' => false
+			),
+			'urlParamName' => array(
+				'type' => 'string',
+				'default' => 'pbs_item'
 			)
 		),
 		'usesContext' => array(
@@ -113,7 +121,7 @@ return array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
 		'apiVersion' => 3,
 		'name' => 'pods-block-suite/item-list-container',
-		'version' => '1.5.1',
+		'version' => '1.5.3',
 		'title' => 'PODS Item List Container',
 		'category' => 'widgets',
 		'icon' => 'list-view',
@@ -209,7 +217,7 @@ return array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
 		'apiVersion' => 3,
 		'name' => 'pods-block-suite/related-item-container',
-		'version' => '1.5.1',
+		'version' => '1.5.3',
 		'title' => 'PODS Related Item Container',
 		'category' => 'widgets',
 		'icon' => 'networking',
@@ -306,7 +314,7 @@ return array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
 		'apiVersion' => 3,
 		'name' => 'pods-block-suite/smart-field',
-		'version' => '1.5.1',
+		'version' => '1.5.3',
 		'title' => 'PODS Smart Field',
 		'category' => 'widgets',
 		'icon' => 'media-default',

@@ -5,7 +5,8 @@ A complete suite of Gutenberg blocks for the [PODS Framework](https://pods.io/) 
 ## Included Blocks
 
 ### 1. PODS Item Container (`pods-block-suite/item-container`)
-Provides a specific Post ID context (or inherits the current post/page context) to all nested inner blocks. Ideal for showcasing a single featured POD item anywhere on a page.
+* Provides a specific Post ID context (or inherits the current post/page context) to all nested inner blocks. Ideal for showcasing a single featured POD item anywhere on a page. You can found a specific POD in the standard WordPress manner by searching by title.
+* The block can also use an URL override where you can set the parameter name. If you the set that parameter in the URL the item container will show that POD instead. E.g. If you have a `product` POD and have set the parameter to be named `product` and then have a product with the slug `my-product` you can add `?product=my-product`to the URL and it will show that POD instead of the selected.
 
 ### 2. PODS Related Item Container (`pods-block-suite/related-item-container`)
 Loops through single or multi-step PODS relationship paths (`pick`) and renders inner blocks for each related item.
@@ -126,6 +127,13 @@ npm run plugin-zip # Create a clean WordPress plugin zip
 ```
 
 ## Changelog
+### 1.5.3
+* Added possibility to do a **URL override** to the ^Îtem Container**. This implies that you can easily reuse the **Item container** to show PODS with different id or slug
+* Added a field to set the parameter name that is used when iverriding via the URL. 
+
+### 1.5.2
+* Reworked the **Item Container** so it now uses standard WordPress form for searching for a specific pod. You now select a POD and then can search via the title to find the specific pod.
+
 ### 1.5.1
 * Smart Field previews use a published, unprotected sample item when the editor has no matching post context.
 * Fixed Smart Field image and video max-height inheritance, including in editor previews.
