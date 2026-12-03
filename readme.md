@@ -128,7 +128,7 @@ npm run plugin-zip # Create a clean WordPress plugin zip
 
 ## Changelog
 ### 1.5.3
-* Added possibility to do a **URL override** to the **Îtem Container**. This implies that you can easily reuse the **Item container** to show PODS with different id or slug
+* Added possibility to do a **URL override** to the **Item Container**. This implies that you can easily reuse the **Item container** to show PODS with different id or slug
 * Added a field to set the parameter name that is used when iverriding via the URL. 
 
 ### 1.5.2
